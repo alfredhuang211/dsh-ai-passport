@@ -44,6 +44,8 @@ dsh plugin --profile desktop add @stoprocent/noble
 
 `autoConnect` 默认为 `false`：插件不会在宿主启动的关键路径上拉起蓝牙桥进程，需要你在面板里点「扫描并连接」。
 
+语音归档默认开启，每次保存一组 WAV 和 ADPCM，默认保留最新 20 组。`voice.audioDir` 为空时使用 `~/.dsh/ai-passport/audio`；若设置了 `DSH_HOME`，则使用其下的 `ai-passport/audio`。显式设置 `voice.audioDir` 可覆盖默认目录，`voice.keepAudio` 可关闭归档，`voice.audioKeepFiles` 可调整保留组数。更改默认位置不会自动迁移或删除插件旧目录中的录音；如需保留并在新目录中查看，请自行复制旧录音。
+
 ## 已知限制
 
 - 需要本机有可用的蓝牙适配器，且系统已授予权限。

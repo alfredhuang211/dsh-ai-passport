@@ -37,7 +37,7 @@ const DEFAULTS = Object.freeze({
     // 调小它 = 进一步压短单次识别长度；调大不会让设备录更久（那是固件里写死的）。
     maxSeconds: 30,
     // 音频归档（用户决策：**默认开启**）：每次成功解码的录音写一组 .wav + .adpcm
-    // 到 audioDir（空 = 挂件目录下的 audio/），并按 audioKeepFiles 自动清理最旧的若干组。
+    // 到 audioDir（空 = DSH_HOME/ai-passport/audio），并按 audioKeepFiles 自动清理最旧的若干组。
     // 上限可控：默认 20 组 ≈ 2.7MB（一组约 108KB wav + 27KB adpcm）。
     keepAudio: true,
     audioDir: '',

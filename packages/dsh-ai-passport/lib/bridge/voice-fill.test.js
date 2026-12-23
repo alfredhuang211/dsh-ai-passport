@@ -10,10 +10,9 @@ import { test } from 'node:test'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import assert from 'node:assert/strict'
 
-import { VoiceDomain, DEFAULT_AUDIO_DIR, writeAudioArchive } from './voice.js'
+import { VoiceDomain, DEFAULT_AUDIO_DIR, resolveDefaultAudioDir, writeAudioArchive } from './voice.js'
 import { MSG } from '../protocol/constants.js'
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -432,7 +431,7 @@ test('归档默认值：keepAudio 未显式配置时为开启（用户决策）'
   const { normalizeConfig } = await import('../config.js')
   const config = normalizeConfig({})
   assert.equal(config.voice.keepAudio, true, '默认必须开启')
-  assert.equal(config.voice.audioDir, '', '默认目录 = 挂件目录下的 audio/')
+  assert.equal(config.voice.audioDir, '', '空值使用默认目录')
   assert.equal(config.voice.audioKeepFiles, 20, '默认保留 20 组')
 })
 
@@ -464,10 +463,11 @@ test('归档开启：WAV 与原流成对落盘，且只保留最新 keep 组', a
   await domain.dispose()
 })
 
-test('归档目录默认落在挂件目录（插件包）下', () => {
-  const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
-  assert.equal(path.basename(packageRoot), 'dsh-ai-passport')
-  assert.equal(DEFAULT_AUDIO_DIR, path.join(packageRoot, 'audio'))
+test('归档默认目录跟随 DSH_HOME，否则使用 home/.dsh', () => {
+  assert.equal(resolveDefaultAudioDir({}, '/home/test'), path.join('/home/test', '.dsh', 'ai-passport', 'audio'))
+  assert.equal(resolveDefaultAudioDir({ DSH_HOME: '/custom/dsh' }, '/home/test'), path.join('/custom/dsh', 'ai-passport', 'audio'))
+  assert.equal(resolveDefaultAudioDir({ DSH_HOME: 'relative-dsh' }, '/home/test'), path.join(path.resolve('relative-dsh'), 'ai-passport', 'audio'))
+  assert.equal(DEFAULT_AUDIO_DIR, resolveDefaultAudioDir())
 })
 
 test('writeAudioArchive：写入成对文件，并按 keep 清理最旧组', () => {

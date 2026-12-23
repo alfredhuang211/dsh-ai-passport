@@ -158,18 +158,15 @@ not.**
 
 ## 5. Versioning and `engines.dsh`
 
-**Prereleases need an explicit branch.** node-semver only lets a prerelease
-satisfy a range when a comparator on the *same* `major.minor.patch` tuple carries
-a prerelease tag:
+This package declares `>=0.2.0-rc.1` without an upper bound. DSH checks the
+range with node-semver's `includePrerelease: true`, so it includes later
+prereleases such as `0.3.0-rc.3`. Consumers using node-semver's default
+prerelease behavior can obtain different results. The unbounded range is not a
+claim that future DSH releases have been tested.
 
-```
->=0.2.0-rc.1 <0.3.0                            ✗ rejects 0.2.3-alpha.2
->=0.2.0-rc.1 <0.3.0 || >=0.2.3-alpha.2 <0.3.0  ✓
-```
-
-This package uses the second form. When `engines.dsh` is present it alone
-decides compatibility — the optional peer ranges above are ignored by that
-check, which is why adding them did not make this package incompatible.
+When `engines.dsh` is present it alone decides compatibility — the optional
+peer ranges above are ignored by that check, which is why adding them did not
+make this package incompatible.
 
 ---
 

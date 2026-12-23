@@ -20,23 +20,25 @@
 
 import { AUDIO, MSG, FLAG } from '../protocol/constants.js'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 
 /** PTT 最短说话时长（秒）：短于它视为误碰，静默丢弃不进转写。 */
 const MIN_TALK_SECONDS = 0.5
 
-/** 插件包根目录（lib/bridge/voice.js → 上两级）。 */
-const PACKAGE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
+/** 默认归档放在 DSH 数据目录，不依赖插件安装位置。 */
+export function resolveDefaultAudioDir(env = process.env, homedir = os.homedir()) {
+  const dshHome = env.DSH_HOME ? path.resolve(env.DSH_HOME) : path.join(homedir, '.dsh')
+  return path.join(dshHome, 'ai-passport', 'audio')
+}
 
-/** 音频归档的默认目录：**挂件目录**（插件包）下的 `audio/`（用户要求）。 */
-export const DEFAULT_AUDIO_DIR = path.join(PACKAGE_ROOT, 'audio')
+export const DEFAULT_AUDIO_DIR = resolveDefaultAudioDir()
 
 /** 归档保留份数上限的默认值（超出即按时间清理最旧的）。 */
 export const DEFAULT_AUDIO_KEEP_FILES = 20
 
 /**
- * 把一次录音写进归档目录，并清理超额的旧文件（用户要求：落到挂件目录 + 自动清除）。
+ * 把一次录音写进归档目录，并清理超额的旧文件。
  *
  * 纯文件操作、无副作用外溢，便于单测直接调用：
  *   · 每组录音两个文件：`<stem>.wav`（解码后可播放）与 `<stem>.adpcm`（BLE 收到的压缩原流，
